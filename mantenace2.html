@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Les 5 Niveaux de Maintenance Industrielle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0b1120;
+      background-image: radial-gradient(circle at 15% 15%, #172554 0%, #0b1120 50%, #050811 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    /* Barre de progression */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14.28%;
+      background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);
+      transition: width 0.4s ease;
+    }
+
+    /* En-tête */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(11, 17, 32, 0.85);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .brand-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slide-counter {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .fs-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .fs-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Zone centrale */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 32px;
+    }
+
+    .deck {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* Affichage simple et fiable des slides */
+    .slide {
+      display: none;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 36px 42px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.35s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Slide 0 : Titre */
+    .hero-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: #94a3b8;
+      max-width: 760px;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .levels-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .mini-level {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-top-width: 4px;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .mini-level:hover {
+      transform: translateY(-4px);
+      background: #1e293b;
+    }
+
+    .mini-level .num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .mini-level .name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 5px;
+      color: #f8fafc;
+    }
+
+    .mini-level .actor {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+
+    /* Couleurs par niveau (100% compatibles) */
+    .lvl-1 { --c: #38bdf8; --bg-pill: rgba(56, 189, 248, 0.15); --bd-pill: rgba(56, 189, 248, 0.45); }
+    .lvl-2 { --c: #22c55e; --bg-pill: rgba(34, 197, 94, 0.15); --bd-pill: rgba(34, 197, 94, 0.45); }
+    .lvl-3 { --c: #f59e0b; --bg-pill: rgba(245, 158, 11, 0.15); --bd-pill: rgba(245, 158, 11, 0.45); }
+    .lvl-4 { --c: #f97316; --bg-pill: rgba(249, 115, 22, 0.15); --bd-pill: rgba(249, 115, 22, 0.45); }
+    .lvl-5 { --c: #ef4444; --bg-pill: rgba(239, 68, 68, 0.15); --bd-pill: rgba(239, 68, 68, 0.45); }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .level-pill {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--bg-pill);
+      color: var(--c);
+      border: 1px solid var(--bd-pill);
+    }
+
+    .actor-tag {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 7px 14px;
+      border-radius: 10px;
+    }
+
+    .actor-tag strong {
+      color: var(--c);
+    }
+
+    .slide-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .slide-desc {
+      color: #94a3b8;
+      font-size: 1rem;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .info-box {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-left: 4px solid var(--c);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .info-box h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--c);
+      margin-bottom: 12px;
+    }
+
+    .info-box ul {
+      list-style: none;
+    }
+
+    .info-box li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .info-box li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--c);
+      font-weight: bold;
+    }
+
+    /* Tableau récapitulatif */
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    table.summary-table th,
+    table.summary-table td {
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 11px 14px;
+      text-align: left;
+    }
+
+    table.summary-table th {
+      background: #1e293b;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    table.summary-table tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    /* Pied de page */
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px 22px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.35);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: #38bdf8;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    button.nav-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.nav-btn:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    button.nav-btn.primary {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    button.nav-btn.primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    button.nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 850px) {
+      .levels-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .slide {
+        padding: 24px 20px;
+      }
+      h1 {
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span>MAINTENANCE INDUSTRIELLE</span>
+      <span class="brand-badge">AFNOR FD X 60-000</span>
+    </div>
+    <div class="header-right">
+      <button class="fs-btn" onclick="toggleFullScreen()">⛶ Plein écran</button>
+      <div class="slide-counter" id="slideCounter">1 / 7</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="deck">
+      <!-- Slide 0 -->
+      <section class="slide active">
+        <div class="hero-tag">⚙️ Présentation Technique • Plasturgie &amp; Industrie</div>
+        <h1>Les 5 Niveaux de Maintenance</h1>
+        <p class="hero-sub">
+          Classification normative des opérations de maintenance selon la complexité technique,
+          la qualification de l'intervenant et les moyens nécessaires (exemple : presse à injecter).
+        </p>
+
+        <div class="levels-strip">
+          <div class="mini-level" style="border-top-color: #38bdf8" onclick="goToSlide(1)">
+            <div class="num" style="color: #38bdf8">Niveau 1</div>
+            <div class="name">Contrôles &amp; Réglages</div>
+            <div class="actor">Opérateur</div>
+          </div>
+          <div class="mini-level" style="border-top-color: #22c55e" onclick="goToSlide(2)">
+            <div class="num" style="color: #22c55e">Niveau 2</div>
+            <div class="name">Échange Standard</div>
+            <div class="actor">Technicien habilité</div>
+          </div>
+          <div class="mini-level" style="border-top-color: #f59e0b" onclick="goToSlide(3)">
+            <div class="num" style="color: #f59e0b">Niveau 3</div>
+            <div class="name">Diagnostic &amp; Réparation</div>
+            <div class="actor">Technicien spécialisé</div>
+          </div>
+          <div class="mini-level" style="border-top-color: #f97316" onclick="goToSlide(4)">
+            <div class="num" style="color: #f97316">Niveau 4</div>
+            <div class="name">Travaux Importants</div>
+            <div class="actor">Équipe spécialisée</div>
+          </div>
+          <div class="mini-level" style="border-top-color: #ef4444" onclick="goToSlide(5)">
+            <div class="num" style="color: #ef4444">Niveau 5</div>
+            <div class="name">Rénovation / Retrofit</div>
+            <div class="actor">Constructeur / Expert</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 1 -->
+      <section class="slide lvl-1">
+        <div class="slide-header">
+          <div class="level-pill">NIVEAU 1</div>
+          <div class="actor-tag">Intervenant : <strong>Opérateur / Conducteur machine</strong></div>
+        </div>
+        <h2 class="slide-title">Réglages simples et contrôles de routine</h2>
+        <p class="slide-desc">
+          Opérations simples prévues par le constructeur au moyen d'organes accessibles sans aucun démontage ou ouverture de l'équipement.
+        </p>
+        <div class="cards-grid">
+          <div class="info-box">
+            <h3>Caractéristiques</h3>
+            <ul>
+              <li>Intervention directe sur le poste de travail</li>
+              <li>Aucun démontage d'organe mécanique ou électrique</li>
+              <li>Outillage simple ou intégré à la machine</li>
+              <li>Maintenance de premier niveau (surveillance quotidienne)</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Exemples sur Presse à Injecter</h3>
+            <ul>
+              <li>Contrôler le niveau d'huile hydraulique et de graisse</li>
+              <li>Nettoyer le moule, les colonnes et les filtres accessibles</li>
+              <li>Vérifier les manomètres, températures et voyants d'alarme</li>
+              <li>Ajuster un paramètre simple sur l'écran (pupitre)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 2 -->
+      <section class="slide lvl-2">
+        <div class="slide-header">
+          <div class="level-pill">NIVEAU 2</div>
+          <div class="actor-tag">Intervenant : <strong>Technicien habilité</strong></div>
+        </div>
+        <h2 class="slide-title">Dépannages par échange standard &amp; préventif mineur</h2>
+        <p class="slide-desc">
+          Remplacement rapide de composants standardisés et opérations de maintenance préventive courante selon des procédures détaillées.
+        </p>
+        <div class="cards-grid">
+          <div class="info-box">
+            <h3>Caractéristiques</h3>
+            <ul>
+              <li>Échange standard de pièces consommables ou accessibles</li>
+              <li>Maintenance préventive systématique légère</li>
+              <li>Outillage portable standard et appareils de contrôle simples</li>
+              <li>Remise en service rapide de l'équipement</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Exemples sur Presse à Injecter</h3>
+            <ul>
+              <li>Remplacer un fusible, un relais ou un capteur fin de course</li>
+              <li>Changer une résistance chauffante (collier) du fourreau</li>
+              <li>Remplacer un flexible hydraulique présentant une fuite</li>
+              <li>Effectuer la lubrification périodique et le resserrage</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3 -->
+      <section class="slide lvl-3">
+        <div class="slide-header">
+          <div class="level-pill">NIVEAU 3</div>
+          <div class="actor-tag">Intervenant : <strong>Technicien spécialisé</strong></div>
+        </div>
+        <h2 class="slide-title">Identification, diagnostic de pannes &amp; réparations complexes</h2>
+        <p class="slide-desc">
+          Recherche méthodique de l'origine de la défaillance et réparation sur place ou en atelier avec réglage précis des paramètres.
+        </p>
+        <div class="cards-grid">
+          <div class="info-box">
+            <h3>Caractéristiques</h3>
+            <ul>
+              <li>Diagnostic sur schémas hydrauliques, électriques et API</li>
+              <li>Remplacement d'organes nécessitant calibrage ou réglage</li>
+              <li>Appareils de mesure spécialisés (multimètre, manomètre, console)</li>
+              <li>Essais fonctionnels avant restitution à la production</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Exemples sur Presse à Injecter</h3>
+            <ul>
+              <li>Diagnostiquer une panne sur distributeur, électrovanne ou API</li>
+              <li>Remplacer une pompe hydraulique ou un vérin d'éjection</li>
+              <li>Régler les pressions, débits, vitesses et courses d'injection</li>
+              <li>Contrôler et régler l'alignement de l'unité d'injection</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4 -->
+      <section class="slide lvl-4">
+        <div class="slide-header">
+          <div class="level-pill">NIVEAU 4</div>
+          <div class="actor-tag">Intervenant : <strong>Équipe spécialisée (Atelier central)</strong></div>
+        </div>
+        <h2 class="slide-title">Travaux importants de maintenance corrective ou préventive</h2>
+        <p class="slide-desc">
+          Interventions lourdes exigeant un démontage majeur de la machine, un encadrement technique et des moyens d'atelier spécialisés.
+        </p>
+        <div class="cards-grid">
+          <div class="info-box">
+            <h3>Caractéristiques</h3>
+            <ul>
+              <li>Démontage complet de sous-ensembles mécaniques/hydrauliques</li>
+              <li>Moyens de levage, outillage spécifique et bancs d'essai</li>
+              <li>Planification préalable et arrêt prolongé de la machine</li>
+              <li>Encadrement par un technicien supérieur ou ingénieur</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Exemples sur Presse à Injecter</h3>
+            <ul>
+              <li>Révision générale de l'unité de fermeture (genouillère, axes)</li>
+              <li>Dépose et remplacement de la vis et du fourreau de plastification</li>
+              <li>Réfection complète du groupe hydraulique ou moteur principal</li>
+              <li>Contrôles géométriques complets après remontage</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 5 -->
+      <section class="slide lvl-5">
+        <div class="slide-header">
+          <div class="level-pill">NIVEAU 5</div>
+          <div class="actor-tag">Intervenant : <strong>Constructeur / Société extérieure spécialisée</strong></div>
+        </div>
+        <h2 class="slide-title">Rénovation, reconstruction et grandes réparations</h2>
+        <p class="slide-desc">
+          Travaux lourds confiés au constructeur ou à un sous-traitant spécialisé pour remettre l'équipement à neuf ou le moderniser (retrofit).
+        </p>
+        <div class="cards-grid">
+          <div class="info-box">
+            <h3>Caractéristiques</h3>
+            <ul>
+              <li>Réalisé par le fabricant ou un prestataire agréé</li>
+              <li>Moyens proches de ceux de la fabrication initiale</li>
+              <li>Modernisation technologique (retrofit) et mise aux normes</li>
+              <li>Allongement significatif de la durée de vie de l'actif</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Exemples sur Presse à Injecter</h3>
+            <ul>
+              <li>Remplacement complet de l'automate et du pupitre (retrofit)</li>
+              <li>Usinage et rectification des plateaux fixes et mobiles</li>
+              <li>Reconstruction complète de la machine selon cahier des charges</li>
+              <li>Mise en conformité sécurité (directives machines) et réception</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 6 : Tableau récapitulatif -->
+      <section class="slide">
+        <div class="hero-tag">📊 Synthèse Comparative</div>
+        <h2 class="slide-title">Tableau Récapitulatif des 5 Niveaux</h2>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Niveau</th>
+              <th>Nature de l'intervention</th>
+              <th>Intervenant</th>
+              <th>Moyens / Outillage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:#38bdf8">Niveau 1</strong></td>
+              <td>Réglages simples, contrôles, nettoyage</td>
+              <td>Opérateur</td>
+              <td>Outillage simple / intégré</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#22c55e">Niveau 2</strong></td>
+              <td>Échange standard, préventif courant</td>
+              <td>Technicien habilité</td>
+              <td>Outillage portable standard</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#f59e0b">Niveau 3</strong></td>
+              <td>Diagnostic de panne, réparation complexe</td>
+              <td>Technicien spécialisé</td>
+              <td>Appareils de mesure &amp; schémas</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#f97316">Niveau 4</strong></td>
+              <td>Révision importante, démontage lourd</td>
+              <td>Équipe spécialisée</td>
+              <td>Atelier central, levage, banc d'essai</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#ef4444">Niveau 5</strong></td>
+              <td>Rénovation, reconstruction, retrofit</td>
+              <td>Constructeur / Sous-traitant</td>
+              <td>Moyens industriels de fabrication</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="dots" id="dots"></div>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" onclick="prevSlide()">← Précédent</button>
+      <button class="nav-btn primary" id="nextBtn" onclick="nextSlide()">Suivant →</button>
+    </div>
+  </footer>
+
+  <script>
+    var slides = document.querySelectorAll(".slide");
+    var totalSlides = slides.length;
+    var current = 0;
+
+    var progressFill = document.getElementById("progressFill");
+    var slideCounter = document.getElementById("slideCounter");
+    var prevBtn = document.getElementById("prevBtn");
+    var nextBtn = document.getElementById("nextBtn");
+    var dotsContainer = document.getElementById("dots");
+
+    for (var i = 0; i < totalSlides; i++) {
+      (function (index) {
+        var dot = document.createElement("button");
+        dot.className = index === 0 ? "dot active" : "dot";
+        dot.onclick = function () {
+          goToSlide(index);
+        };
+        dotsContainer.appendChild(dot);
+      })(i);
+    }
+
+    var dots = document.querySelectorAll(".dot");
+
+    function updateUI() {
+      for (var i = 0; i < totalSlides; i++) {
+        if (i === current) {
+          slides[i].classList.add("active");
+          dots[i].classList.add("active");
+        } else {
+          slides[i].classList.remove("active");
+          dots[i].classList.remove("active");
+        }
+      }
+
+      var percent = ((current + 1) / totalSlides) * 100;
+      progressFill.style.width = percent + "%";
+      slideCounter.textContent = (current + 1) + " / " + totalSlides;
+
+      prevBtn.disabled = current === 0;
+      nextBtn.textContent = current === totalSlides - 1 ? "Recommencer ↺" : "Suivant →";
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        current = index;
+        updateUI();
+      }
+    }
+
+    function nextSlide() {
+      current = current < totalSlides - 1 ? current + 1 : 0;
+      updateUI();
+    }
+
+    function prevSlide() {
+      if (current > 0) {
+        current--;
+        updateUI();
+      }
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
